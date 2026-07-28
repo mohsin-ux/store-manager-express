@@ -12,11 +12,52 @@ datasource db {
   provider = "postgresql"
 }
 
-model User {
+model user {
   id        Int      @id @default(autoincrement())
   name      String
   email     String   @unique
   password  String
+  isAdmin   Boolean  @default(false)
+  orders    order[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([email])
+}
+
+model product {
+  id        Int      @id @default(autoincrement())
+  name      String
+  price     Float
+  stock     Int
+  orders    orderitem[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+}
+
+model order {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       user     @relation(fields: [userId], references: [id])
+  totalPrice Float
+  status     String   @default("pending")
+  items      orderitem[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model orderitem {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  order     order    @relation(fields: [orderId], references: [id])
+  productId Int
+  product   product  @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float
+  createdAt DateTime @default(now())
+  
+  @@index([orderId])
+  @@index([productId])
 }

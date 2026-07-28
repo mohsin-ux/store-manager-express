@@ -32,11 +32,13 @@ export class AuthService {
         name: validated.name,
         email: validated.email,
         password: hashedPassword,
+        isAdmin: validated.isAdmin ?? false,
       },
       select: {
         id: true,
         name: true,
         email: true,
+        isAdmin: true,
         createdAt: true,
       },
     });
@@ -79,6 +81,7 @@ export class AuthService {
         id: user.id,
         name: user.name,
         email: user.email,
+        isAdmin: user.isAdmin
       },
     };
   }
@@ -95,7 +98,7 @@ export class AuthService {
     if (!user) {
       throw new AppError('User no longer exists', 401);
     }
-
+  
     // Generate new access token
     const newAccessToken = signAccessToken(user.id, user.email);
     return { accessToken: newAccessToken };
@@ -109,6 +112,7 @@ export class AuthService {
         id: true,
         name: true,
         email: true,
+        isAdmin: true,
         createdAt: true,
       },
     });
@@ -118,5 +122,37 @@ export class AuthService {
     }
 
     return user;
+  }
+
+  async getAllUsers() {
+    const allUsers = prisma.user.findMany({
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        isAdmin: true,
+        createdAt: true,
+      },
+    });
+
+    if (!allUsers) {
+      throw new AppError('No users found', 404);
+    }
+
+    return allUsers;
+  }
+
+  async deleteUser(userId: number) {
+    const isUserExist = prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!isUserExist) {
+      throw new AppError('User not found', 404);
+    }
+
+    await prisma.user.delete({
+      where: { id: userId },
+    }); 
   }
 }

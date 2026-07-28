@@ -10,7 +10,7 @@ export class AuthController {
       const user = await authService.register(req.body);
       res.status(201).json({
         success: true,
-        data: user,
+        data: user, 
       });
     } catch (error) {
       next(error);
@@ -57,6 +57,29 @@ export class AuthController {
       res.status(200).json({
         success: true,
         data: user,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+  async getAllUsers(req: Request, res: Response, next: NextFunction) {
+    try {
+      const users = await authService.getAllUsers();
+      res.status(200).json({
+        success: true,
+        data: users,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async deleteUser(req: Request, res: Response, next: NextFunction) {
+    try {
+      await authService.deleteUser(Number(req.params.id));
+      res.status(200).json({
+        success: true,
+        message: 'User deleted successfully',
       });
     } catch (error) {
       next(error);

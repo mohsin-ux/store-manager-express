@@ -1,12 +1,18 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import authRoutes from './routes/authRoutes.js';
-import { errorHandler } from './middleware/errorHandler.js';
+import authRoutes from '@/routes/authRoutes.js';
+import { errorHandler } from '@/middleware/errorHandler.js';
 import router from './routes/authRoutes.js';
+import { AuthController } from './controllers/authController.js';
+import productRoutes from '@/routes/productRoutes.js';
+import orderRoutes from '@/routes/orderRoutes.js';
+
 
 // Load environment variables
 dotenv.config();
+
+const authController = new AuthController();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -33,6 +39,9 @@ app.get('/health', (req, res) => {
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.get('/api/users', authController.getAllUsers);
+app.use('/api/products', productRoutes);
+app.use('/api/orders', orderRoutes);
 
 // 404 handler
 app.use((req, res) => {
